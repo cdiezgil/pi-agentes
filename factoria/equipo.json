@@ -1,0 +1,41 @@
+{
+  "comunes": [
+    "_jira.md",
+    "_bitbucket.md",
+    "_avisos.md",
+    "_alcance.md"
+  ],
+  "porDefecto": {
+    "modelo": "azure-foundry/claude-sonnet-4-6",
+    "razonamiento": "medium",
+    "escritura": "ninguna"
+  },
+  "roles": {
+    "coordinador": {
+      "razonamiento": "medium",
+      "escritura": "alcance",
+      "alcance": [
+        "AGENTS.md",
+        "DESIGN.md",
+        "CLAUDE.md",
+        "docs/**"
+      ]
+    },
+    "analista": {
+      "razonamiento": "high"
+    },
+    "programador": {
+      "razonamiento": "high",
+      "escritura": "alcance"
+    },
+    "cyber": {
+      "razonamiento": "high"
+    },
+    "qa": {
+      "razonamiento": "medium"
+    }
+  },
+  "ignorar": [
+    "graphify-out/**"
+  ]
+}
