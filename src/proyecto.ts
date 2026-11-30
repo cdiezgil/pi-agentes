@@ -52,6 +52,11 @@ export interface DatosProyecto {
 	rechazadas: string[];
 }
 
+/** Sustituye ${VAR} y $VAR con el entorno (p. ej. AGENTS_LABEL=agentes-${EQUIPO_USUARIO}). */
+export function expande(valor: string, entorno: Record<string, string | undefined>): string {
+	return valor.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (_m, a, b) => entorno[a ?? b] ?? "");
+}
+
 export function leeProyecto(raiz: string, permitidas: string[]): DatosProyecto | undefined {
 	const fichero = join(raiz, CONFIG_DIR_NAME, FICHERO_PROYECTO);
 	if (!existsSync(fichero)) return undefined;
@@ -60,7 +65,7 @@ export function leeProyecto(raiz: string, permitidas: string[]): DatosProyecto |
 	const aplicadas: Record<string, string> = {};
 	const rechazadas: string[] = [];
 	for (const [k, v] of Object.entries(todas)) {
-		if (ok.has(k)) aplicadas[k] = v;
+		if (ok.has(k)) aplicadas[k] = expande(v, { ...process.env, ...aplicadas });
 		else rechazadas.push(k);
 	}
 	return { fichero, aplicadas, rechazadas };

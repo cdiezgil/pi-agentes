@@ -90,6 +90,16 @@ pi-equipo los carga como variables de entorno al abrir la sesión, así que `acl
 `EQUIPO_COMUNES` elige qué convenciones de la factoría usa el proyecto, y así el mismo equipo sirve para GitHub o para Jira:
 `EQUIPO_COMUNES=_github.md,_alcance.md` o `EQUIPO_COMUNES=_jira.md,_github.md,_alcance.md`. En `factoria/proyecto.env.ejemplo` tienes las tres combinaciones. Para permitir otras, añade `"variablesProyecto": [...]` a `equipo.json`.
 
+### Varias personas en el mismo repo
+
+Cada persona tiene su propio equipo de agentes y su propia etiqueta. En el `proyecto.env` del repo (el mismo para todos):
+
+```bash
+AGENTS_LABEL=agentes-${EQUIPO_USUARIO}
+```
+
+pi-equipo rellena `EQUIPO_USUARIO` con tu usuario de GitHub (`gh api user`), o con el que fijes en `~/.zshenv`. Así cada coordinador solo ve las tareas de su humano y le asigna a él los PR validados. Los valores de `proyecto.env` admiten `${VAR}` y `$VAR`.
+
 ### Estructura recomendada
 
 ```

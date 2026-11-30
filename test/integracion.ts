@@ -144,7 +144,8 @@ assert.equal(readFileSync(join(repo, "AGENTS.md"), "utf-8"), "# Agentes\n");
 s2.dispose();
 
 // 6) Datos del proyecto en .pi/proyecto.env → entorno de los comandos y system prompt
-writeFileSync(join(repo, ".pi/proyecto.env"), "JIRA_PROJECT=PRUEBA\nPATH=/malo\n");
+process.env.EQUIPO_USUARIO = "ana";
+writeFileSync(join(repo, ".pi/proyecto.env"), "JIRA_PROJECT=PRUEBA\nAGENTS_LABEL=agentes-${EQUIPO_USUARIO}\nPATH=/malo\n");
 const pathAntes = process.env.PATH;
 const loader3 = new DefaultResourceLoader({ cwd: repo, agentDir, additionalExtensionPaths: [EXT], noSkills: true, noContextFiles: true });
 await loader3.reload();
@@ -152,11 +153,11 @@ const { session: s3 } = await createAgentSession({ cwd: repo, agentDir, modelRun
 await s3.bindExtensions?.({} as never);
 s3.subscribe(escucha);
 faux.setResponses([
-	graba(fauxAssistantMessage([fauxToolCall("bash", { command: 'echo "J=$JIRA_PROJECT"' })], { stopReason: "toolUse" })),
+	graba(fauxAssistantMessage([fauxToolCall("bash", { command: 'echo "J=$JIRA_PROJECT L=$AGENTS_LABEL"' })], { stopReason: "toolUse" })),
 	graba(fauxAssistantMessage([fauxText("ok")])),
 ]);
 await s3.prompt("¿qué proyecto?");
-assert.ok(resultados.at(-1)!.texto.includes("J=PRUEBA"), "bash ve JIRA_PROJECT del repo");
+assert.ok(resultados.at(-1)!.texto.includes("J=PRUEBA L=agentes-ana"), "bash ve JIRA_PROJECT y la etiqueta personal");
 assert.equal(process.env.PATH, pathAntes, "PATH no se puede cambiar desde el repo");
 assert.ok(prompts.at(-2)!.includes("JIRA_PROJECT=PRUEBA"), "datos del proyecto en el system prompt");
 s3.dispose();

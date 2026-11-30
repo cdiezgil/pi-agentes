@@ -73,3 +73,9 @@ assert.deepEqual(extraeRutaDeImpacto(cuerpo), [
 assert.deepEqual(extraeAlcance("```alcance\na.ts\n```\n" + cuerpo), ["a.ts"], "el bloque alcance manda");
 assert.equal(extraeRutaDeImpacto("sin ruta"), undefined);
 console.log("ok: ruta de impacto");
+
+import { expande } from "../src/proyecto.ts";
+assert.equal(expande("agentes-${EQUIPO_USUARIO}", { EQUIPO_USUARIO: "ana" }), "agentes-ana");
+assert.equal(expande("$A/$B", { A: "x", B: "y" }), "x/y");
+assert.equal(expande("agentes-${NADA}", {}), "agentes-");
+console.log("ok: expansión");

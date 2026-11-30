@@ -202,7 +202,15 @@ export default function equipo(pi: ExtensionAPI): void {
 			else process.env[k] = v;
 		}
 		entornoPrevio.clear();
+		// Tu usuario de GitHub, para etiquetas y asignaciones por persona (AGENTS_LABEL=agentes-${EQUIPO_USUARIO})
+		if (!process.env.EQUIPO_USUARIO) {
+			const r = await pi.exec("gh", ["api", "user", "--jq", ".login"], { cwd: raiz, timeout: 8_000 });
+			if (r.code === 0 && r.stdout.trim()) process.env.EQUIPO_USUARIO = r.stdout.trim();
+		}
 		proyecto = leeProyecto(raiz, variablesProyecto() ?? VARIABLES_POR_DEFECTO);
+		if (proyecto && Object.values(proyecto.aplicadas).some((v) => /-$|^$/.test(v)) && !process.env.EQUIPO_USUARIO) {
+			avisa(ctx, "No sé tu usuario de GitHub (EQUIPO_USUARIO): ejecuta 'gh auth login' o define EQUIPO_USUARIO en ~/.zshenv", "warning");
+		}
 		if (proyecto) {
 			for (const [k, v] of Object.entries(proyecto.aplicadas)) {
 				entornoPrevio.set(k, process.env[k]);
@@ -349,8 +357,9 @@ export default function equipo(pi: ExtensionAPI): void {
 			}
 		}
 		if (proyecto && Object.keys(proyecto.aplicadas).length > 0) {
+			const datos = { ...proyecto.aplicadas, ...(process.env.EQUIPO_USUARIO ? { EQUIPO_USUARIO: process.env.EQUIPO_USUARIO } : {}) };
 			event.systemPromptOptions.sections.proyecto = `Datos de este proyecto (también están en las variables de entorno):\n${Object.entries(
-				proyecto.aplicadas,
+				datos,
 			)
 				.map(([k, v]) => `- ${k}=${v}`)
 				.join("\n")}`;
